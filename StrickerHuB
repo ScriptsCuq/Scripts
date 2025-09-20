@@ -1,0 +1,709 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local infoScreenGui = Instance.new("ScreenGui")
+infoScreenGui.Name = "InfoScreenGui"
+infoScreenGui.Parent = playerGui
+
+local infoFrame = Instance.new("Frame")
+infoFrame.Size = UDim2.new(0, 400, 0, 410)
+infoFrame.Position = UDim2.new(0.5, -30, 0.5, -30)
+infoFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+infoFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+infoFrame.BorderSizePixel = 2
+infoFrame.BorderColor3 = Color3.fromRGB(60, 60, 80)
+infoFrame.Parent = infoScreenGui
+
+local infoTitle = Instance.new("TextLabel")
+infoTitle.Size = UDim2.new(1, 0, 0, 50)
+infoTitle.Position = UDim2.new(0, 0, 0, 0)
+infoTitle.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+infoTitle.Text = "SCRIPT INFO"
+infoTitle.Font = Enum.Font.SourceSansBold
+infoTitle.TextSize = 24
+infoTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+infoTitle.Parent = infoFrame
+
+local infoText = Instance.new("TextLabel")
+infoText.Size = UDim2.new(1, -20, 1, -120)
+infoText.Position = UDim2.new(0, 10, 0, 60)
+infoText.BackgroundTransparency = 1
+infoText.Text = [[
+
+FEATURES:
+• INF-JUMP: Infinite jumping ability
+• HITBOX: Visual hitbox around players
+• GODMODE: Invincibility and health regeneration
+• NOCLIP: Walk through walls and objects
+• SPEED-USE: Customize your movement speed
+• FAST TRAVEL: Smooth teleportation to coordinates
+• TELEPORT: Instant teleport to coordinates
+
+INSTRUCTIONS:
+1. Enter coordinates in X,Y,Z format
+2. Set your desired speed values
+3. Click buttons to toggle features
+4. Drag the interface to move it
+5. (FAST TRAVEL) Use the same Y cord you are in
+
+]]
+infoText.Font = Enum.Font.SourceSans
+infoText.TextSize = 18
+infoText.TextColor3 = Color3.fromRGB(220, 220, 220)
+infoText.TextXAlignment = Enum.TextXAlignment.Left
+infoText.TextYAlignment = Enum.TextYAlignment.Top
+infoText.TextWrapped = true
+infoText.Parent = infoFrame
+
+local okButton = Instance.new("TextButton")
+okButton.Size = UDim2.new(0, 100, 0, 40)
+okButton.Position = UDim2.new(0.5, -100, 1, -25)
+okButton.AnchorPoint = Vector2.new(0.5, 0)
+okButton.BackgroundColor3 = Color3.fromRGB(60, 120, 200)
+okButton.Text = "OK"
+okButton.Font = Enum.Font.SourceSansBold
+okButton.TextSize = 20
+okButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+okButton.Parent = infoFrame
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "MyScreenGui"
+screenGui.Enabled = false
+screenGui.Parent = playerGui
+
+local toggleButton = Instance.new("TextButton")
+toggleButton.Size = UDim2.new(0, 50, 0, 50)
+toggleButton.Position = UDim2.new(1, -60, 0, 10)
+toggleButton.AnchorPoint = Vector2.new(0, 0)
+toggleButton.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+toggleButton.Text = "×"
+toggleButton.Font = Enum.Font.SourceSansBold
+toggleButton.TextSize = 79
+toggleButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+toggleButton.Parent = screenGui
+
+-- Frame
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 365, 0, 200)
+frame.Position = UDim2.new(1, -370, 0, 70)
+frame.AnchorPoint = Vector2.new(0, 0)
+frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+frame.Visible = false
+frame.Parent = screenGui
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 10, 0, 20)
+title.Position = UDim2.new(0, 10, 0, 10)
+title.BackgroundTransparency = 1
+title.Text = "(C)"
+title.Font = Enum.Font.SourceSansBold
+title.TextSize = 22
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.TextXAlignment = Enum.TextXAlignment.Center
+title.Parent = frame
+
+local BUTTON_POSITIONS = {
+	InfiniteJumpButton = {20, 35},    
+	HitboxButton = {20, 75},           
+	GodModeButton = {20, 115},         
+	NoclipButton = {20, 155},         
+	SetSpeedButton = {115, 115},        
+	FastTravelButton = {215, 40},
+}
+
+local function createButton(name, text)
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(1, -285, 0, 27)
+
+	local pos = BUTTON_POSITIONS[name] or {20, 35}
+	btn.Position = UDim2.new(0, pos[1], 0, pos[2])
+
+	btn.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+	btn.Text = text
+	btn.Font = Enum.Font.SourceSans
+	btn.TextSize = 20
+	btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	btn.Name = name
+	btn.Parent = frame
+	return btn
+end
+
+local button1 = createButton("InfiniteJumpButton", "INF-JUMP")
+local button2 = createButton("HitboxButton", "HITBOX")
+local button3 = createButton("NoclipButton", "NOCLIP")
+local button4 = createButton("GodModeButton", "GODMODE")
+local button5 = createButton("SetSpeedButton", "SPEED-USE")
+local button6 = createButton("FastTravelButton", "FAST TRAVEL")
+
+local INPUT_POSITIONS = {
+	SpeedInput = {115, 155},           
+	TravelSpeedInput = {215, 75},     
+	CoordInput = {115, 75},            
+}
+
+local speedInput = Instance.new("TextBox")
+speedInput.Size = UDim2.new(1, -280, 0, 30)
+
+local speedPos = INPUT_POSITIONS.SpeedInput or {20, 235}
+speedInput.Position = UDim2.new(0, speedPos[1], 0, speedPos[2])
+
+speedInput.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+speedInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+speedInput.Font = Enum.Font.SourceSans
+speedInput.PlaceholderText = "16"
+speedInput.TextSize = 20
+speedInput.ClearTextOnFocus = false
+speedInput.Parent = frame
+speedInput.Text = "Write speed"
+
+local travelSpeedInput = Instance.new("TextBox")
+travelSpeedInput.Size = UDim2.new(1, -280, 0, 30)
+
+local travelPos = INPUT_POSITIONS.TravelSpeedInput or {20, 315}
+travelSpeedInput.Position = UDim2.new(0, travelPos[1], 0, travelPos[2])
+
+travelSpeedInput.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+travelSpeedInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+travelSpeedInput.Font = Enum.Font.SourceSans
+travelSpeedInput.PlaceholderText = "100"
+travelSpeedInput.TextSize = 20
+travelSpeedInput.ClearTextOnFocus = false
+travelSpeedInput.Parent = frame
+travelSpeedInput.Text = "Travel Speed"
+
+-- ========== Teleport & Current Position ==========
+local coordInput = Instance.new("TextBox")
+coordInput.Size = UDim2.new(1, -280, 0, 30)
+
+local coordPos = INPUT_POSITIONS.CoordInput or {115, 75}
+coordInput.Position = UDim2.new(0, coordPos[1], 0, coordPos[2])
+
+coordInput.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+coordInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+coordInput.Font = Enum.Font.SourceSans
+coordInput.PlaceholderText = "X,Y,Z"
+coordInput.TextSize = 20
+coordInput.ClearTextOnFocus = false
+coordInput.Parent = frame
+coordInput.Text = "X,Y,Z"
+
+local currentPosLabel = Instance.new("TextLabel")
+currentPosLabel.Size = UDim2.new(1, -280, 0, -685)
+currentPosLabel.Position = UDim2.new(0, 25, 0, 360)
+currentPosLabel.BackgroundTransparency = 1
+currentPosLabel.TextColor3 = Color3.fromRGB(255,255,255)
+currentPosLabel.Font = Enum.Font.SourceSans
+currentPosLabel.TextSize = 16
+currentPosLabel.Text = "Cords: 0,0,0"
+currentPosLabel.Parent = frame
+
+local teleportButton = Instance.new("TextButton")
+teleportButton.Size = UDim2.new(1, -280, 0, 30)
+teleportButton.Position = UDim2.new(0, 115, 0, 35)
+teleportButton.BackgroundColor3 = Color3.fromRGB(45,45,45)
+teleportButton.TextColor3 = Color3.fromRGB(255,255,255)
+teleportButton.Font = Enum.Font.SourceSans
+teleportButton.TextSize = 20
+teleportButton.Text = "Teleport"
+teleportButton.Parent = frame
+
+-- زر OK لقائمة الشرح
+okButton.MouseButton1Click:Connect(function()
+	infoScreenGui:Destroy() -- إزالة قائمة الشرح
+	screenGui.Enabled = true -- تفعيل السكربت الرئيسي
+end)
+
+RunService.RenderStepped:Connect(function()
+	local char = player.Character
+	if char and char:FindFirstChild("HumanoidRootPart") then
+		local pos = char.HumanoidRootPart.Position
+		currentPosLabel.Text = string.format("Current: %.1f,%.1f,%.1f", pos.X, pos.Y, pos.Z)
+	end
+end)
+
+teleportButton.MouseButton1Click:Connect(function()
+	local text = coordInput.Text
+	local x, y, z = text:match("([^,]+),([^,]+),([^,]+)")
+	x, y, z = tonumber(x), tonumber(y), tonumber(z)
+	if x and y and z then
+		local char = player.Character
+		if char and char:FindFirstChild("HumanoidRootPart") then
+			char.HumanoidRootPart.CFrame = CFrame.new(x, y, z)
+		end
+	end
+end)
+
+local function fastTravelToDestination()
+	local text = coordInput.Text
+	local x, y, z = text:match("([^,]+),([^,]+),([^,]+)")
+	x, y, z = tonumber(x), tonumber(y), tonumber(z)
+
+	if not (x and y and z) then
+		warn("error (X,Y,Z)")
+		return
+	end
+
+	local char = player.Character
+	if not char then
+		warn("error")
+		return
+	end
+
+	local humanoidRootPart = char:FindFirstChild("HumanoidRootPart")
+	if not humanoidRootPart then
+		warn("error")
+		return
+	end
+
+	local travelSpeed = tonumber(travelSpeedInput.Text) or 100
+	if travelSpeed <= 0 then
+		travelSpeed = 100
+	end
+
+	local destination = Vector3.new(x, y, z)
+	local currentPosition = humanoidRootPart.Position
+
+	-- حساب المسافة والاتجاه
+	local direction = (destination - currentPosition).Unit
+	local distance = (destination - currentPosition).Magnitude
+
+	-- حفظ السرعة الأصلية
+	local humanoid = char:FindFirstChildOfClass("Humanoid")
+	local originalWalkSpeed = humanoid and humanoid.WalkSpeed or 16
+
+	-- تعطيل الجاذبية مؤقتاً
+	local originalGravity = workspace.Gravity
+	workspace.Gravity = 0
+
+	-- إيقاف الحركة الحالية
+	humanoidRootPart.Velocity = Vector3.new(0, 0, 0)
+	humanoidRootPart.RotVelocity = Vector3.new(0, 0, 0)
+
+	if humanoid then
+		humanoid.WalkSpeed = 0
+	end
+
+	-- استخدام TweenService لحركة سلسة
+	local tweenInfo = TweenInfo.new(
+		distance / travelSpeed, -- المدة
+		Enum.EasingStyle.Linear, -- نمط الحركة
+		Enum.EasingDirection.Out, -- اتجاه الحركة
+		0, -- عدد مرات التكرار
+		false, -- عكس الحركة
+		0 -- التأخير
+	)
+
+	local tween = TweenService:Create(
+		humanoidRootPart,
+		tweenInfo,
+		{CFrame = CFrame.new(destination) * humanoidRootPart.CFrame.Rotation}
+	)
+
+	tween:Play()
+
+	tween.Completed:Connect(function()
+		-- استعادة الإعدادات الأصلية بعد انتهاء الحركة
+		workspace.Gravity = originalGravity
+		if humanoid then
+			humanoid.WalkSpeed = originalWalkSpeed
+		end
+		humanoidRootPart.Velocity = Vector3.new(0, 0, 0)
+	end)
+end
+
+button6.MouseButton1Click:Connect(function()
+	fastTravelToDestination()
+end)
+
+-- drag
+local function makeDraggable(guiObject)
+	local dragging = false
+	local dragInput
+	local dragStart
+	local startPos
+	local touchHoldTimer = nil
+	local touchInput = nil
+
+	local function updatePosition(input)
+		local delta = input.Position - dragStart
+		local newPos = UDim2.new(
+			startPos.X.Scale,
+			startPos.X.Offset + delta.X,
+			startPos.Y.Scale,
+			startPos.Y.Offset + delta.Y
+		)
+		guiObject.Position = newPos
+	end
+
+	guiObject.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 then
+			dragging = true
+			dragStart = input.Position
+			startPos = guiObject.Position
+
+			input.Changed:Connect(function()
+				if input.UserInputState == Enum.UserInputState.End then
+					dragging = false
+				end
+			end)
+
+		elseif input.UserInputType == Enum.UserInputType.Touch then
+			touchInput = input
+			touchHoldTimer = tick()
+
+			input.Changed:Connect(function()
+				if input.UserInputState == Enum.UserInputState.End then
+					dragging = false
+					touchHoldTimer = nil
+					touchInput = nil
+				end
+			end)
+
+			task.delay(0.2, function()
+				if touchInput == input and touchHoldTimer and tick() - touchHoldTimer >= 0.2 then
+					dragging = true
+					dragStart = input.Position
+					startPos = guiObject.Position
+				end
+			end)
+		end
+	end)
+
+	guiObject.InputChanged:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+			dragInput = input
+		end
+	end)
+
+	RunService.RenderStepped:Connect(function()
+		if dragging and dragInput then
+			updatePosition(dragInput)
+		end
+	end)
+end
+
+makeDraggable(toggleButton)
+makeDraggable(frame)
+
+toggleButton.MouseButton1Click:Connect(function()
+	frame.Visible = not frame.Visible
+end)
+
+-- ========== Infinite Jump ==========
+local infiniteJumpEnabled = false
+local jumpConnection
+
+local function enableInfiniteJump()
+	local character = player.Character or player.CharacterAdded:Wait()
+	local humanoid = character:WaitForChild("Humanoid")
+
+	humanoid.UseJumpPower = true
+	humanoid.JumpPower = 50
+
+	jumpConnection = UserInputService.JumpRequest:Connect(function()
+		if infiniteJumpEnabled then
+			humanoid.Jump = true
+			humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+		end
+	end)
+end
+
+button1.MouseButton1Click:Connect(function()
+	if infiniteJumpEnabled then
+		infiniteJumpEnabled = false
+		if jumpConnection then
+			jumpConnection:Disconnect()
+			jumpConnection = nil
+		end
+		button1.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+	else
+		infiniteJumpEnabled = true
+		enableInfiniteJump()
+		button1.BackgroundColor3 = Color3.fromRGB(0, 170, 0)
+	end
+end)
+
+-- ========== Hitbox ==========
+local hitboxes = {}
+local updateConnection = nil
+local hitboxEnabled = false
+
+local function createHitbox(plr)
+	local char = plr.Character
+	if not char then return nil end
+	local hrp = char:FindFirstChild("HumanoidRootPart")
+	if not hrp then return nil end
+
+	local part = Instance.new("Part")
+	part.Name = "HitboxPart"
+	part.Size = Vector3.new(4, 6, 4)
+	part.Transparency = 0.6
+	part.Anchored = true
+	part.CanCollide = false
+	part.BrickColor = BrickColor.new("Bright red")
+	part.Material = Enum.Material.Neon
+	part.Parent = workspace
+
+	local billboard = Instance.new("BillboardGui")
+	billboard.Name = "HitboxName"
+	billboard.Adornee = part
+	billboard.Size = UDim2.new(0, 100, 0, 40)
+	billboard.StudsOffset = Vector3.new(0, 3.5, 0)
+	billboard.AlwaysOnTop = true
+	billboard.Parent = part
+
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.new(1, 0, 1, 0)
+	label.BackgroundTransparency = 1
+	label.Text = plr.Name
+	label.TextColor3 = Color3.new(1, 1, 1)
+	label.Font = Enum.Font.SourceSansBold
+	label.TextSize = 18
+	label.Parent = billboard
+
+	return {part = part, billboard = billboard, hrp = hrp}
+end
+
+local function updateHitboxes()
+	for _, data in pairs(hitboxes) do
+		if data.part and data.hrp then
+			data.part.CFrame = data.hrp.CFrame
+		end
+	end
+end
+
+local function clearHitboxes()
+	for _, data in pairs(hitboxes) do
+		if data.part then data.part:Destroy() end
+		if data.billboard then data.billboard:Destroy() end
+	end
+	hitboxes = {}
+end
+
+local function enableHitboxes()
+	if hitboxEnabled then return end
+	hitboxEnabled = true
+
+	for _, plr in pairs(Players:GetPlayers()) do
+		if plr ~= player then
+			local hitboxData = createHitbox(plr)
+			if hitboxData then
+				hitboxes[plr.UserId] = hitboxData
+			end
+		end
+	end
+
+	updateConnection = RunService.Heartbeat:Connect(updateHitboxes)
+	button2.BackgroundColor3 = Color3.fromRGB(0, 170, 0)
+end
+
+local function disableHitboxes()
+	if not hitboxEnabled then return end
+	hitboxEnabled = false
+
+	if updateConnection then
+		updateConnection:Disconnect()
+		updateConnection = nil
+	end
+
+	clearHitboxes()
+	button2.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+end
+
+button2.MouseButton1Click:Connect(function()
+	if hitboxEnabled then
+		disableHitboxes()
+	else
+		enableHitboxes()
+	end
+end)
+
+-- ========== Noclip ==========
+local noclipEnabled = false
+local noclipConnection = nil
+
+local function setCharacterCollision(state)
+	local char = player.Character
+	if not char then return end
+	for _, part in pairs(char:GetChildren()) do
+		if part:IsA("BasePart") then
+			part.CanCollide = state
+		end
+	end
+end
+
+local function startNoclip()
+	noclipConnection = RunService.Stepped:Connect(function()
+		setCharacterCollision(false)
+	end)
+	noclipEnabled = true
+	button3.BackgroundColor3 = Color3.fromRGB(0, 170, 0)
+end
+
+local function stopNoclip()
+	if noclipConnection then
+		noclipConnection:Disconnect()
+		noclipConnection = nil
+	end
+	setCharacterCollision(true)
+	noclipEnabled = false
+	button3.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+end
+
+button3.MouseButton1Click:Connect(function()
+	if noclipEnabled then
+		stopNoclip()
+	else
+		startNoclip()
+	end
+end)
+
+-- ========== GodMode (مأخوذ من السكربت الأول ومحسن) ==========
+local godModeEnabled = false
+local GodModeConnections = {}
+
+local function enableGodMode()
+	-- تنظيف الاتصالات القديمة
+	for _, connection in pairs(GodModeConnections) do
+		connection:Disconnect()
+	end
+	GodModeConnections = {}
+
+	if godModeEnabled then
+		local character = player.Character
+		if not character then return end
+
+		local humanoid = character:FindFirstChildOfClass("Humanoid")
+		if not humanoid then return end
+
+		-- منع جميع أنواع الضرر
+		humanoid:SetStateEnabled(Enum.HumanoidStateType.Dead, false)
+
+		-- إعادة الصحة إلى أقصى قيمة باستمرار
+		local healthConnection = game:GetService("RunService").Heartbeat:Connect(function()
+			if godModeEnabled and humanoid and humanoid.Health < humanoid.MaxHealth then
+				humanoid.Health = humanoid.MaxHealth
+			end
+		end)
+		table.insert(GodModeConnections, healthConnection)
+
+		-- منع السقوط من المرتفعات
+		local fallingConnection = humanoid.StateChanged:Connect(function(oldState, newState)
+			if newState == Enum.HumanoidStateType.FallingDown and godModeEnabled then
+				humanoid:ChangeState(Enum.HumanoidStateType.Running)
+			end
+		end)
+		table.insert(GodModeConnections, fallingConnection)
+
+		-- منع الـ Ragdoll
+		local ragdollConnection = humanoid.StateChanged:Connect(function(oldState, newState)
+			if newState == Enum.HumanoidStateType.Ragdoll and godModeEnabled then
+				humanoid:ChangeState(Enum.HumanoidStateType.Running)
+			end
+		end)
+		table.insert(GodModeConnections, ragdollConnection)
+
+		-- حماية من التلف بأي طريقة
+		if character then
+			for _, part in pairs(character:GetDescendants()) do
+				if part:IsA("BasePart") then
+					part.CanTouch = false
+					part.CanQuery = false
+
+				end
+			end
+		end
+
+		-- إعادة تفعيل God Mode عند تغيير الشخصية
+		local characterConnection
+		characterConnection = player.CharacterAdded:Connect(function(newChar)
+			wait(0.1)
+			if godModeEnabled then
+				enableGodMode()
+			end
+		end)
+		table.insert(GodModeConnections, characterConnection)
+	else
+		-- إعادة تفعيل الحالات الطبيعية عند تعطيل God Mode
+		local character = player.Character
+		if character then
+			local humanoid = character:FindFirstChildOfClass("Humanoid")
+			if humanoid then
+				humanoid:SetStateEnabled(Enum.HumanoidStateType.Dead, true)
+			end
+
+			for _, part in pairs(character:GetDescendants()) do
+				if part:IsA("BasePart") then
+					part.CanTouch = true
+					part.CanQuery = true
+				end
+			end
+		end
+	end
+end
+
+button4.MouseButton1Click:Connect(function()
+	godModeEnabled = not godModeEnabled
+	button4.BackgroundColor3 = godModeEnabled and Color3.fromRGB(0, 170, 0) or Color3.fromRGB(45, 45, 45)
+	enableGodMode()
+end)
+
+-- ========== Set Speed ==========
+button5.MouseButton1Click:Connect(function()
+	local speedText = speedInput.Text
+	local speedNumber = tonumber(speedText)
+	if not speedNumber then
+		warn("Fail:Please Write Number in The box!")
+		return
+	end
+
+	local character = player.Character
+	if not character then
+		warn("There is no character right now!")
+		return
+	end
+
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if not humanoid then
+		warn("nill message=1")
+		return
+	end
+
+	humanoid.WalkSpeed = speedNumber
+	print(("Speed Set to %d"):format(speedNumber))
+end)
+
+-- ========== Disable all features on death ==========
+local function disableAllFeatures()
+	infiniteJumpEnabled = false
+	if jumpConnection then jumpConnection:Disconnect() jumpConnection = nil end
+
+	if hitboxEnabled then disableHitboxes() end
+	if noclipEnabled then stopNoclip() end
+	if godModeEnabled then 
+		godModeEnabled = false
+		button4.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+		enableGodMode() -- This will disable god mode
+	end
+end
+
+player.CharacterAdded:Connect(function(char)
+	local humanoid = char:WaitForChild("Humanoid")
+	humanoid.Died:Connect(function()
+		disableAllFeatures()
+	end)
+end)
+
+if player.Character then
+	local humanoid = player.Character:FindFirstChild("Humanoid")
+	if humanoid then
+		humanoid.Died:Connect(function()
+			disableAllFeatures()
+		end)
+	end
+end
